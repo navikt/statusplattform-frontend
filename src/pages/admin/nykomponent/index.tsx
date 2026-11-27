@@ -22,8 +22,9 @@ import { TitleContext } from "../../../components/ContextProviders/TitleContext"
 import { fetchAllTeams } from "../../../utils/teamKatalogAPI"
 import { postComponent } from "../../../utils/componentsAPI"
 import { RouterAdminKomponenter } from "../../../types/routes"
-import { EndPathComponents, EndPathServices } from "../../../utils/apiHelper"
+import { EndPathAreas, EndPathComponents, EndPathServices } from "../../../utils/apiHelper"
 import { backendPath } from "../.."
+import ComponentAreas from "../../../components/Admin/ComponentAreas"
 
 
 const NewComponentContainer = styled.div`
@@ -108,18 +109,21 @@ const ModalContent = styled(Modal.Body)`
 `
 
 export const getServerSideProps = async () => {
-    const [resComponents, resServices] = await Promise.all([
+    const [resComponents, resServices, resAreas] = await Promise.all([
         fetch(backendPath + EndPathComponents()),
         fetch(backendPath + EndPathServices()),
+        fetch(backendPath + EndPathAreas()),
     ])
 
     const allComponentsProps = await resComponents.json()
     const allServicesProps = await resServices.json()
+    const allAreasProps = await resAreas.json()
 
     return {
         props: {
             allComponentsProps,
             allServicesProps,
+            allAreasProps,
         },
     }
 }
@@ -133,9 +137,10 @@ const popoverContentList = [
     "Her legger man inn tjenester hvor komponeten skal vises. Velg i liste og klikk Legg til for hver tjeneste.",
 ]
 
-const NewComponent = ({ allComponentsProps, allServicesProps }) => {
+const NewComponent = ({ allComponentsProps, allServicesProps, allAreasProps }) => {
     const allComponents: Component[] = allComponentsProps
     const allServices: Service[] = allServicesProps
+    const allAreas: Area[] = allAreasProps
     const [isLoading, setIsLoading] = useState(true)
     const [didComponentCreate, changeDidComponentCreate] = useState(false)
     const buttonRef = useRef<HTMLButtonElement>(null)
@@ -151,6 +156,7 @@ const NewComponent = ({ allComponentsProps, allServicesProps }) => {
         monitorlink: "",
         pollingUrl: "",
         servicesDependentOnThisComponent: [],
+        areasContainingThisService: [],
         pollingOnPrem: false,
     })
 
@@ -206,6 +212,7 @@ const NewComponent = ({ allComponentsProps, allServicesProps }) => {
             componentToAdd,
         ]
         const updatedComponent: Component = {
+            ...newComponent,
             name: name,
             team: team,
             type: type,
@@ -226,6 +233,7 @@ const NewComponent = ({ allComponentsProps, allServicesProps }) => {
             ),
         ]
         const updatedComponent: Component = {
+            ...newComponent,
             name: name,
             team: team,
             type: type,
@@ -254,6 +262,7 @@ const NewComponent = ({ allComponentsProps, allServicesProps }) => {
             serviceToConnect,
         ]
         const updatedComponent: Component = {
+            ...newComponent,
             name: name,
             team: team,
             type: type,
@@ -276,6 +285,7 @@ const NewComponent = ({ allComponentsProps, allServicesProps }) => {
             ),
         ]
         const updatedComponent: Component = {
+            ...newComponent,
             name: name,
             team: team,
             type: type,
@@ -505,6 +515,19 @@ const NewComponent = ({ allComponentsProps, allServicesProps }) => {
                             handleTriggerHelpText={handleTriggerHelpText}
                         />
                     </div>
+
+                    <HorizontalSeparator />
+
+                    <ComponentAreas
+                        allAreas={allAreas}
+                        areas={newComponent.areasContainingThisService}
+                        onChange={(areas) =>
+                            updateNewComponent({
+                                ...newComponent,
+                                areasContainingThisService: areas,
+                            })
+                        }
+                    />
 
                     <HorizontalSeparator />
 

@@ -14,7 +14,7 @@ import {
     Select,
     TextField,
 } from "@navikt/ds-react"
-import { Component, Service, Team } from "../../types/types"
+import { Area, Component, Service, Team } from "../../types/types"
 import {
     deleteComponent,
     fetchComponents,
@@ -33,6 +33,8 @@ import {
 import { RouterAdminAddKomponent } from "../../types/routes"
 import { fetchServices } from "../../utils/servicesAPI"
 import { fetchAllTeams } from "../../utils/teamKatalogAPI";
+import { fetchAreas, fetchAreasContainingService } from "../../utils/areasAPI"
+import ComponentAreas from "./ComponentAreas"
 
 const ComponentHeader = styled.div`
     padding: 1rem 0 1rem;
@@ -119,6 +121,7 @@ const TableKomponent = () => {
     const [componentToDelete, setComponentToDelete] = useState<Component>()
     const [components, setComponents] = useState<Component[]>()
     const [allServices, setAllServices] = useState<Service[]>()
+    const [allAreas, setAllAreas] = useState<Area[]>([])
     const [isLoading, setIsLoading] = useState(false)
     const [allTeams, setAllTeams] = useState<Team[]>()
 
@@ -143,6 +146,7 @@ const TableKomponent = () => {
                     await setComponents(components)
                     const responseServices = await fetchServices()
                     await setAllServices(responseServices)
+                    setAllAreas(await fetchAreas())
                 } catch (error) {
                     toast.error("Noe gikk galt ved henting av dashbordene")
                     // console.log(error)
@@ -316,6 +320,7 @@ const TableKomponent = () => {
                                                 }
                                                 allComponents={components}
                                                 allServices={allServices}
+                                                allAreas={allAreas}
                                                 teams={allTeams}
                                                 reload={reload}
                                             />
@@ -445,6 +450,7 @@ interface ComponentRowProps {
     setComponentToDelete: (component) => void
     reload?: () => void
     allServices?: Service[]
+    allAreas?: Area[]
     teams?: Team[]
 }
 
@@ -610,6 +616,7 @@ const ComponentRowEditting = ({
     setComponentToDelete,
     reload,
     allServices,
+    allAreas,
     teams,
 }: ComponentRowProps) => {
     const [updatedComponent, changeUpdatedComponent] = useState<Component>({
@@ -623,8 +630,10 @@ const ComponentRowEditting = ({
         servicesDependentOnThisComponent:
             component.servicesDependentOnThisComponent,
         pollingOnPrem: component.pollingOnPrem,
+        areasContainingThisService: component.areasContainingThisService ?? [],
     })
     const [isLoading, setIsLoading] = useState(true)
+    const [areaLinksLoaded, setAreaLinksLoaded] = useState(false)
 
     const {
         name,
@@ -638,14 +647,33 @@ const ComponentRowEditting = ({
     } = updatedComponent
 
     useEffect(() => {
-        setIsLoading(true)
-        if (monitorlink == null || monitorlink == undefined) {
-            changeUpdatedComponent({ ...updatedComponent, monitorlink: "" })
+        let active = true
+        // GET /Components does not include area links, so load them before saving.
+        fetchAreasContainingService(component.id)
+            .then((areas) => {
+                if (active) {
+                    changeUpdatedComponent((current) => ({
+                        ...current,
+                        monitorlink: current.monitorlink ?? "",
+                        pollingUrl: current.pollingUrl ?? "",
+                        areasContainingThisService: areas,
+                    }))
+                    setAreaLinksLoaded(true)
+                }
+            })
+            .catch(() => {
+                if (active) {
+                    toast.error("Kunne ikke hente områdene til komponenten. Avbryt og prøv igjen.")
+                }
+            })
+            .finally(() => {
+                if (active) {
+                    setIsLoading(false)
+                }
+            })
+        return () => {
+            active = false
         }
-        if (pollingUrl == null || pollingUrl == undefined) {
-            changeUpdatedComponent({ ...updatedComponent, pollingUrl: "" })
-        }
-        setIsLoading(false)
     }, [])
 
     if (isLoading) {
@@ -674,6 +702,9 @@ const ComponentRowEditting = ({
             }
 
     const handleSubmit = () => {
+        if (!areaLinksLoaded) {
+            return
+        }
         updateComponent(updatedComponent)
             .then(() => {
                 reload()
@@ -698,7 +729,7 @@ const ComponentRowEditting = ({
     })
     const handleUpdatedTeam = (event) => {
         changeUpdatedComponent({
-            ...component,
+            ...updatedComponent,
             team: event.target.value
         })
     }
@@ -754,6 +785,18 @@ const ComponentRowEditting = ({
                                 updatedComponent={updatedComponent}
                             />
                         </div>
+                        <div className="dependencies">
+                            <ComponentAreas
+                                allAreas={allAreas}
+                                areas={updatedComponent.areasContainingThisService}
+                                onChange={(areas) =>
+                                    changeUpdatedComponent({
+                                        ...updatedComponent,
+                                        areasContainingThisService: areas,
+                                    })
+                                }
+                            />
+                        </div>
                         <div>
                             <span className="component-row-element editting">
                                 <BodyShort spacing>
@@ -802,7 +845,7 @@ const ComponentRowEditting = ({
             </ComponentRowContent>
 
             <div className="button-container">
-                <button type="button" className="option" onClick={handleSubmit}>
+                <button type="button" className="option" onClick={handleSubmit} disabled={!areaLinksLoaded}>
                     <a>
                         <FloppydiskIcon /> Lagre
                     </a>

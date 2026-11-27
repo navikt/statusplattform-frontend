@@ -24,7 +24,7 @@ import {
     PersonGroupIcon as SocialAidIcon,
 } from "@navikt/aksel-icons"
 
-import { BodyShort, Button, Modal, Select, TextField } from "@navikt/ds-react"
+import { BodyShort, Button, Checkbox, Modal, Select, TextField } from "@navikt/ds-react"
 import { useLoader } from "../../utils/useLoader"
 import {
     deleteArea,
@@ -812,6 +812,18 @@ const CurrentlyEdittingArea = ({
                             onClick={(event) => event.stopPropagation()}
                         />
                     </AreaElements>
+
+                    <Checkbox
+                        checked={updatedArea.contains_components ?? false}
+                        onChange={(event) =>
+                            changeUpdatedArea({
+                                ...updatedArea,
+                                contains_components: event.target.checked,
+                            })
+                        }
+                    >
+                        Området kan inneholde komponenter
+                    </Checkbox>
 
                     {isExpanded && (
                         <div className="bottom-row">

@@ -48,6 +48,7 @@ export interface Component {
     pollingUrl?: string
     status?: string
     servicesDependentOnThisComponent?: Service[]
+    areasContainingThisService?: Area[]
     record?: Record
     pollingOnPrem?: boolean
 }
