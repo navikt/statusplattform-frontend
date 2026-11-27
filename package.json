@@ -38,6 +38,9 @@
         "suneditor-react": "^3.6.1",
         "webpack": "^5.75.0"
     },
+    "overrides": {
+        "postcss": "8.5.34"
+    },
     "devDependencies": {
         "@babel/core": "^7.16.0",
         "@babel/preset-env": "^7.16.4",
