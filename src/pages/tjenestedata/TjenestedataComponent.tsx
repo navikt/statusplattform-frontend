@@ -437,7 +437,7 @@ const IncidentHistoryComponent = ({ service, component }: IncidentHistoryI) => {
     }, [])
 
     useEffect(() => {
-        router.query.history == ("90dager" || undefined)
+        router.query.history == "90dager"
             ? setIsLast90Days(true)
             : setIsLast90Days(false)
     }, [router])
