@@ -59,7 +59,8 @@ export const postAdminArea = async (adminArea): Promise<Object[]> =>{
         name: adminArea.name,
         description: adminArea.description,
         icon: adminArea.icon,
-        services: adminArea.services
+        services: adminArea.services,
+        contains_components: adminArea.contains_components
     })
     
     let request = createApiRequest(endPath,"POST", body)
@@ -86,7 +87,8 @@ export const updateArea = async (area: Area): Promise<void> =>{
         description: area.description,
         icon: area.icon,
         services: area.services,
-        subAreas: area.subAreas
+        subAreas: area.subAreas,
+        contains_components: area.contains_components
     })
 
     let request = createApiRequest(path, "PUT", body)

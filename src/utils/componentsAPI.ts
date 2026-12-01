@@ -51,6 +51,7 @@ export const postComponent = async (component: Component): Promise<Component> =>
         team: component.team,
         dependencies: component.componentDependencies,
         servicesDependentOnThisComponent: component.servicesDependentOnThisComponent,
+        areasContainingThisService: component.areasContainingThisService ?? [],
         monitorlink: component.monitorlink,
         pollingUrl: component.pollingUrl,
         pollingOnPrem:component.pollingOnPrem
@@ -100,6 +101,7 @@ export const updateComponent = async (component: Component): Promise<void> =>{
         team: component.team,
         componentDependencies: component.componentDependencies,
         servicesDependentOnThisComponent: component.servicesDependentOnThisComponent,
+        areasContainingThisService: component.areasContainingThisService ?? [],
         monitorlink: component.monitorlink,
         pollingUrl: component.pollingUrl,
         pollingOnPrem:component.pollingOnPrem

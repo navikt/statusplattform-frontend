@@ -3,7 +3,7 @@ import router from "next/router"
 import { useContext, useEffect, useState } from "react"
 
 import { TrashIcon } from "@navikt/aksel-icons"
-import { BodyShort, Button, Detail, Select, TextField } from "@navikt/ds-react"
+import { BodyShort, Button, Checkbox, Detail, Select, TextField } from "@navikt/ds-react"
 import { toast, ToastContainer } from "react-toastify"
 
 import { Area, Service } from "../../../types/types"
@@ -91,12 +91,11 @@ const NewArea = ({ allServicesProps }) => {
         }
         const updatedList = [...newArea.services, serviceToAdd]
         const updatedArea: Area = {
-            name: name,
+            ...newArea,
             services: updatedList,
             components: components,
             description: description,
             icon: icon,
-            contains_components: false,
         }
         updateNewArea(updatedArea)
         toast.success("Lagt tjeneste til område")
@@ -107,12 +106,11 @@ const NewArea = ({ allServicesProps }) => {
             ...newArea.services.filter((service) => service != serviceToDelete),
         ]
         const updatedArea: Area = {
-            name: name,
+            ...newArea,
             description: description,
             components: components,
             icon: icon,
             services: newServicesList,
-            contains_components: false,
         }
         updateNewArea(updatedArea)
         toast.success("Fjernet tjeneste fra område")
@@ -154,6 +152,18 @@ const NewArea = ({ allServicesProps }) => {
                         onChange={handleAreaDataChange("description")}
                         placeholder="Beskrivelse"
                     />
+
+                    <Checkbox
+                        checked={newArea.contains_components}
+                        onChange={(event) =>
+                            updateNewArea({
+                                ...newArea,
+                                contains_components: event.target.checked,
+                            })
+                        }
+                    >
+                        Området kan inneholde komponenter
+                    </Checkbox>
 
                     <AreaServices
                         newArea={newArea}
