@@ -6,14 +6,14 @@ metadata:
     labels:
         team: navdig
 spec:
-    image: {{ image }}
+    image: "{{ image }}"
     port: 3000
     ingresses:
         - https://status.intern.dev.nav.no
         - https://status.ansatt.dev.nav.no
 
     envFrom:
-    - secret: status-portal
+        - secret: status-portal
 
     env:
         - name: NEXT_PUBLIC_BACKENDPATH
@@ -40,7 +40,6 @@ spec:
                 extra:
                     - "NAVident"
                     - "azp_name"
-            # optional, defaults shown
             singlePageApplication: false
             allowAllUsers: true
         sidecar:
@@ -53,5 +52,4 @@ spec:
                 - application: shout-out-api
                   namespace: shout-out
                   cluster: dev-gcp
-
 
