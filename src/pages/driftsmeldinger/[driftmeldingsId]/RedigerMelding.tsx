@@ -38,6 +38,7 @@ import {
     updateSpecificOpsMessage,
 } from "@/utils/opsAPI"
 import PublicOpsContent from "@/pages/driftsmeldinger/publicopscontent"
+import { fetchBackend } from "../../../server/backendProxy"
 
 const OpsMessageContainer = styled.div`
     display: flex;
@@ -51,8 +52,8 @@ export const getServerSideProps = async (context) => {
     const { driftmeldingsId } = await context.query
 
     const [resOpsMsg, resServices] = await Promise.all([
-        fetch(backendPath + EndPathSpecificOps(driftmeldingsId)),
-        fetch(backendPath + EndPathServices()),
+        fetchBackend(context.req, EndPathSpecificOps(driftmeldingsId)),
+        fetchBackend(context.req, EndPathServices()),
     ])
 
     const opsMessage: OpsMessageI = await resOpsMsg.json()

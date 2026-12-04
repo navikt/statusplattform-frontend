@@ -25,6 +25,7 @@ import { RouterAdminKomponenter } from "../../../types/routes"
 import { EndPathAreas, EndPathComponents, EndPathServices } from "../../../utils/apiHelper"
 import { backendPath } from "../.."
 import ComponentAreas from "../../../components/Admin/ComponentAreas"
+import { fetchBackend } from "../../../server/backendProxy"
 
 
 const NewComponentContainer = styled.div`
@@ -108,11 +109,11 @@ const ModalContent = styled(Modal.Body)`
     }
 `
 
-export const getServerSideProps = async () => {
+export const getServerSideProps = async (context) => {
     const [resComponents, resServices, resAreas] = await Promise.all([
-        fetch(backendPath + EndPathComponents()),
-        fetch(backendPath + EndPathServices()),
-        fetch(backendPath + EndPathAreas()),
+        fetchBackend(context.req, EndPathComponents()),
+        fetchBackend(context.req, EndPathServices()),
+        fetchBackend(context.req, EndPathAreas()),
     ])
 
     const allComponentsProps = await resComponents.json()

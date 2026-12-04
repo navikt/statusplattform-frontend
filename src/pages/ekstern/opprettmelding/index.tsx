@@ -34,9 +34,10 @@ import { UserStateContext } from "../../../components/ContextProviders/UserStatu
 import { UserData } from "../../../types/userData"
 import { fetchServiceFromId, fetchServicesMinimal } from "../../../utils/servicesAPI"
 import { checkUserMembershipInTeam, fetchSimplifiedTeamByName } from "../../../utils/teamKatalogAPI"
+import { fetchBackend } from "../../../server/backendProxy"
 
-export const getServerSideProps = async () => {
-    const response = await fetch(`${backendPath}/rest/Services/Minimal`)
+export const getServerSideProps = async (context) => {
+    const response = await fetchBackend(context.req, `/rest/Services/Minimal`)
     const services: Service[] =  await response.json()
 
     return {

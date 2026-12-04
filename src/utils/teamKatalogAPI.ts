@@ -6,11 +6,7 @@ import { EndPathSpecificService } from "./apiHelper";
 
 
 
-export class ResponseError extends Error {
-    public constructor (message: string, public response: Response) {
-        super(message)
-    }
-}
+import { toApiError } from "./apiError"
 
 export const fetchAllTeams = async (): Promise<Team[]> => {
 
@@ -32,7 +28,7 @@ export const fetchAllTeams = async (): Promise<Team[]> => {
         })
         return retrievedTeams
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }
 
 export const searchTeamsByName = async (name: string): Promise<Team> => {

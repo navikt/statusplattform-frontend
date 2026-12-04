@@ -16,14 +16,15 @@ import {
     EndPathServiceHistory,
     EndPathSpecificService,
 } from "../../utils/apiHelper"
+import { fetchBackend } from "../../server/backendProxy"
 
 export const getServerSideProps = async (context) => {
     const { id } = context.query
 
     const [resService, resAreasContainingService] =
         await Promise.all([
-            fetch(backendPath + EndPathSpecificService(id)),
-            fetch(backendPath + EndPathAreaContainingServices(id)),
+            fetchBackend(context.req, EndPathSpecificService(id)),
+            fetchBackend(context.req, EndPathAreaContainingServices(id)),
         ])
 
     let retrievedService: Service

@@ -3,11 +3,7 @@ import { Area, SubArea } from "../types/types";
 import { EndPathArea, EndPathAreaContainingServices, EndPathAreas, EndPathDashboardWithArea, EndPathPutAreasToDashboard, EndPathServiceToArea, EndPathSpecificArea, EndPathSubAreas } from "./apiHelper";
 import { createApiRequest } from "./createApiRequest";
 
-export class ResponseError extends Error {
-    public constructor (message: string, public response: Response) {
-        super(message)
-    }
-}
+import { toApiError } from "./apiError"
 
 const myHeaders = new Headers()
 myHeaders.append("backendpath", EndPathArea())
@@ -30,7 +26,7 @@ export const fetchAreasMinimal = async (): Promise<Area[]> => {
 
         return response.json()
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }
 
 
@@ -46,7 +42,7 @@ export const fetchAreas = async (): Promise<Area[]> => {
 
         return response.json()
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }
 
 
@@ -72,7 +68,7 @@ export const postAdminArea = async (adminArea): Promise<Object[]> =>{
         return await response.json()
 
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }
 
 
@@ -101,7 +97,7 @@ export const updateArea = async (area: Area): Promise<void> =>{
 
     }
 
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }
 
 
@@ -127,7 +123,7 @@ export const deleteArea = async (area: Area): Promise<void> =>{
         return await response
 
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 
 }
 
@@ -147,7 +143,7 @@ export const fetchAreasContainingService = async (serviceId: string): Promise<Ar
 
         return response.json()
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }
 
 
@@ -164,7 +160,7 @@ export const fetchAreasInDashboard = async (dashboardId: string): Promise<Area[]
 
         return response.json()
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }
 
 
@@ -187,7 +183,7 @@ export const putAreasToDashboard = async (dashboardId: string, areasToPut: strin
         return await response.json()
 
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }
 
 
@@ -210,7 +206,7 @@ export const deleteServiceFromArea = async (areaId, serviceId): Promise<void> =>
         return await response.json()
 
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }
 
 
@@ -228,7 +224,7 @@ export const putServiceToArea = async (areaId, serviceId): Promise<Object[]> =>{
         return await response.json()
 
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }
 
 
@@ -251,6 +247,6 @@ export const fetchSubAreas = async(): Promise<SubArea[]> => {
         return await response.json()
 
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 
 }

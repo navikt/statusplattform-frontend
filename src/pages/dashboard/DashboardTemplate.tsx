@@ -5,11 +5,12 @@ import { useRouter } from "next/router"
 import { useContext, useEffect, useState } from "react"
 
 import { ExpandIcon } from "@navikt/aksel-icons"
-import { BodyShort, Button, Heading } from "@navikt/ds-react"
+import { Alert, BodyShort, Button, Heading } from "@navikt/ds-react"
 
 import { Area, Dashboard } from "../../types/types"
 import { TitleContext } from "../../components/ContextProviders/TitleContext"
 import { fetchDashboard } from "../../utils/dashboardsAPI"
+import { getUserErrorMessage, isApiError } from "../../utils/apiError"
 import { RouterError } from "../../types/routes"
 import StatusOverview from "../../components/StatusOverview"
 import { PortalServiceTile } from "../../components/PortalServiceTile"
@@ -129,6 +130,7 @@ const DashboardTemplate = ({
         typeof window !== "undefined" ? window.innerWidth : 0
     )
     const [dashboard, setDashboard] = useState<Dashboard>(initialDashboard)
+    const [refreshError, setRefreshError] = useState<string>("")
 
     const { changeTitle } = useContext(TitleContext)
 
@@ -145,10 +147,19 @@ const DashboardTemplate = ({
             currentTime += 1
             if (currentTime === 30) {
                 currentTime = 0
-                const retrievedDashboard: Dashboard = await fetchDashboard(
-                    dashboardProp.id
-                )
-                setDashboard(retrievedDashboard)
+                try {
+                    const retrievedDashboard: Dashboard = await fetchDashboard(
+                        dashboardProp.id
+                    )
+                    setDashboard(retrievedDashboard)
+                    setRefreshError("")
+                } catch (error) {
+                    setRefreshError(getUserErrorMessage(error))
+                    // Ny innlogging eller tilgang kreves; ikke fortsett å spørre i en løkke.
+                    if (isApiError(error) && [401, 403, 404].includes(error.status)) {
+                        clearInterval(interval)
+                    }
+                }
             }
         }, 1000)
         return () => clearInterval(interval)
@@ -288,6 +299,11 @@ const DashboardTemplate = ({
         <DashboardContainer>
             <DigitalServicesContainer>
                 <PortalServiceTileContainer maxWidth={maxWidth}>
+                    {refreshError && (
+                        <Alert variant="warning" role="status" style={{ marginBottom: "1rem" }}>
+                            {refreshError}
+                        </Alert>
+                    )}
                     <div style={{ marginBottom: '3rem' }}>
                         <StatusOverview dashboard={dashboard} user={user} />
                     </div>

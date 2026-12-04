@@ -2,11 +2,7 @@ import { OpsMessageI } from "../types/opsMessage";
 import { EndPathOps, EndPathSpecificOps } from "./apiHelper";
 import { createApiRequest } from "./createApiRequest";
 
-export class ResponseError extends Error {
-    public constructor (message: string, public response: Response) {
-        super(message)
-    }
-}
+import { toApiError } from "./apiError"
 
 export const postOpsMessage = async (opsMessage: OpsMessageI): Promise<Object> => {
     let response
@@ -32,7 +28,7 @@ export const postOpsMessage = async (opsMessage: OpsMessageI): Promise<Object> =
     if (response.ok) {
         return response.json()
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }
 
 
@@ -47,7 +43,7 @@ export const fetchOpsMessages = async (): Promise<OpsMessageI[]> => {
     if (response.ok) {
         return response.json()
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }
 
 export const fetchSpecificOpsMessage = async (id: string): Promise<OpsMessageI> => {
@@ -61,7 +57,7 @@ export const fetchSpecificOpsMessage = async (id: string): Promise<OpsMessageI> 
     if (response.ok) {
         return response.json()
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }
 
 export const deleteOpsMessage = async (id: string): Promise<OpsMessageI> => {
@@ -75,7 +71,7 @@ export const deleteOpsMessage = async (id: string): Promise<OpsMessageI> => {
     if (response.ok) {
         return response
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }
 
 export const updateSpecificOpsMessage = async (opsMessage: OpsMessageI): Promise<OpsMessageI> => {
@@ -111,5 +107,5 @@ export const updateSpecificOpsMessage = async (opsMessage: OpsMessageI): Promise
     if (response.ok) {
         return response.json()
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }

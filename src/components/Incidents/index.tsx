@@ -10,6 +10,7 @@ import { UserStateContext } from "../ContextProviders/UserStatusContext"
 import { RouterOpprettVarsling, RouterOpsMeldinger } from "../../types/routes"
 
 import { OpsMessageI } from "../../types/opsMessage"
+import { getOpsMessageHeader, getOpsMessageBody } from "../../utils/opsMessageText"
 
 const IncidentsPage = styled.div`
     display: flex;
@@ -81,9 +82,9 @@ const Incidents: React.FC<{ allOpsMessages: OpsMessageI[] }> = ({
                             key={index}
                             opsId={entry.id}
                             status={entry.severity}
-                            titleOfIncident={entry.internalHeader}
+                            titleOfIncident={getOpsMessageHeader(entry)}
                             timeframe={`${entry.startTime} - ${entry.endTime}`}
-                            descriptionOfIncident={entry.internalMessage}
+                            descriptionOfIncident={getOpsMessageBody(entry)}
                         />
                     )
                 })}

@@ -4,6 +4,7 @@ import { datePrettifyer } from "../../utils/datePrettifyer"
 import styled from "styled-components"
 import { Spacer } from "../../styles/styles"
 import { OpsMessageI } from "../../types/opsMessage"
+import { getOpsMessageBody } from "../../utils/opsMessageText"
 
 const OpsDetailsContainer = styled.div`
     .opsMessageContainer {
@@ -71,7 +72,7 @@ const OpsMessageDetails = (props: DetailsOpsMsgI) => {
     return (
         <OpsDetailsContainer>
             <Heading size="large" level="1">
-                {navIdent ? internalHeader : externalHeader}
+                {navIdent ? internalHeader || externalHeader : externalHeader}
             </Heading>
             {opsMessage.startTime && opsMessage.endTime && (
                 <TimeStamp>
@@ -86,7 +87,7 @@ const OpsMessageDetails = (props: DetailsOpsMsgI) => {
                     <BodyShort spacing>
                         <span
                             dangerouslySetInnerHTML={{
-                                __html: opsMessage.internalMessage,
+                                __html: getOpsMessageBody(opsMessage),
                             }}
                         />
                     </BodyShort>

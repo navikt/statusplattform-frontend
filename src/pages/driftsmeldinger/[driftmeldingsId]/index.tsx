@@ -18,6 +18,8 @@ import { Service } from "@/types/types"
 import { EndPathServices, EndPathSpecificOps } from "@/utils/apiHelper"
 import { fetchSpecificOpsMessage } from "@/utils/opsAPI"
 import PublicOpsContent from "@/pages/driftsmeldinger/publicopscontent"
+import { fetchBackend } from "../../../server/backendProxy"
+import { getOpsMessageHeader } from "../../../utils/opsMessageText"
 
 const OpsMessageContainer = styled.div`
     display: flex;
@@ -31,7 +33,7 @@ export const getServerSideProps = async (context) => {
     const { driftmeldingsId } = await context.query
 
     const [resOpsMsg, resServices] = await Promise.all([
-        fetch(backendPath + EndPathSpecificOps(driftmeldingsId)),
+        fetchBackend(context.req, EndPathSpecificOps(driftmeldingsId)),
         fetch(backendPath + EndPathServices() + "/Minimal"),
     ])
 
@@ -64,7 +66,7 @@ const OpsMessageDetails = ({ opsMessage, retrievedServices }) => {
             <OpsMessageContainer>
                 <Head>
                     <title>
-                        Driftsmelding - {opsMessage.internalHeader} -
+                        Driftsmelding - {getOpsMessageHeader(opsMessage)} -
                         status.nav.no
                     </title>
                 </Head>

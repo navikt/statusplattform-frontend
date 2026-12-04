@@ -8,6 +8,18 @@ import CustomNavSpinner from "@/components/CustomNavSpinner"
 
 function MyApp({ Component, pageProps }) {
     const [isLoading, setIsLoading] = useState(false)
+
+    // Sider gjenopprettet fra back/forward-cache kan inneholde interne data fra før utlogging.
+    useEffect(() => {
+        const reloadIfRestoredFromCache = (event: PageTransitionEvent) => {
+            if (event.persisted) {
+                window.location.reload()
+            }
+        }
+        window.addEventListener("pageshow", reloadIfRestoredFromCache)
+        return () => window.removeEventListener("pageshow", reloadIfRestoredFromCache)
+    }, [])
+
     useEffect(() => {
         setIsLoading(true)
 

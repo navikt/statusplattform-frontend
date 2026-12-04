@@ -13,6 +13,7 @@ import { fetchServices } from "../utils/servicesAPI"
 import { fetchAllTeams } from "../utils/teamKatalogAPI"
 
 jest.mock("next/router", () => ({ push: jest.fn() }))
+jest.mock("jose", () => ({ jwtVerify: jest.fn(), createRemoteJWKSet: jest.fn() }))
 jest.mock("date-fns/locale", () => jest.requireActual("../../node_modules/date-fns/locale.cjs"))
 jest.mock("date-fns", () => jest.requireActual("../../node_modules/date-fns/index.cjs"))
 jest.mock("date-fns/locale/en-US", () => jest.requireActual("../../node_modules/date-fns/locale/en-US.cjs"))
@@ -127,8 +128,9 @@ test("edits the existing area checkbox", async () => {
 test("loads areas through new component server props", async () => {
     const fetchMock = jest.fn().mockResolvedValue({ json: async () => [eligibleArea] })
     global.fetch = fetchMock
-    const result = await getServerSideProps()
-    expect(fetchMock).toHaveBeenCalledWith("http://backend/rest/Areas")
+    process.env.NEXT_PUBLIC_BACKENDPATH = "http://backend"
+    const result = await getServerSideProps({ req: { headers: {} } })
+    expect(fetchMock).toHaveBeenCalledWith("http://backend/rest/Areas", expect.objectContaining({ headers: {} }))
     expect(result.props.allAreasProps).toEqual([eligibleArea])
 })
 

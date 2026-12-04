@@ -3,6 +3,7 @@ import { formatDistanceToNow, parseISO } from "date-fns"
 import { nb } from "date-fns/locale"
 import { OpsMessageI } from "../../types/opsMessage"
 import { Service } from "../../types/types"
+import { getOpsMessageHeader, getOpsMessageBody } from "../../utils/opsMessageText"
 
 interface IncidentTimelineProps {
     incidents: OpsMessageI[]
@@ -31,7 +32,7 @@ const IncidentTimeline = ({ incidents }: IncidentTimelineProps) => {
                     {dayIncidents.map((incident) => (
                         <IncidentCard key={incident.id}>
                             <IncidentHeader>
-                                <IncidentTitle>{incident.internalHeader}</IncidentTitle>
+                                <IncidentTitle>{getOpsMessageHeader(incident)}</IncidentTitle>
                                 <StatusBadge severity={incident.severity} isActive={incident.isActive}>
                                     {getIncidentStatusText(incident)}
                                 </StatusBadge>
@@ -39,7 +40,7 @@ const IncidentTimeline = ({ incidents }: IncidentTimelineProps) => {
 
                             <IncidentDescription
                                 dangerouslySetInnerHTML={{
-                                    __html: cleanIncidentMessage(incident.internalMessage)
+                                    __html: cleanIncidentMessage(getOpsMessageBody(incident))
                                 }}
                             />
 

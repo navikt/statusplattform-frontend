@@ -10,6 +10,7 @@ import { OpsMessageI } from "../../types/opsMessage"
 import { RouterOpsMeldinger } from "../../types/routes"
 import { deleteOpsMessage, updateSpecificOpsMessage } from "../../utils/opsAPI"
 import { UserStateContext } from "../ContextProviders/UserStatusContext"
+import { getOpsMessageHeader, getOpsMessageBody } from "../../utils/opsMessageText"
 
 const PublishedTime = styled.div`
     color: var(--a-gray-500);
@@ -295,13 +296,13 @@ const OpsMessageCard = (props: OpsMessageCardI) => {
                     </div>
                 </div>
                 <Heading spacing size="medium">
-                    {opsMessage.internalHeader}
+                    {getOpsMessageHeader(opsMessage)}
                 </Heading>
 
                 <BodyShort spacing className="message-content">
                     <span
                         dangerouslySetInnerHTML={{
-                            __html: opsMessage.internalMessage,
+                            __html: getOpsMessageBody(opsMessage),
                         }}
                     />
                 </BodyShort>
