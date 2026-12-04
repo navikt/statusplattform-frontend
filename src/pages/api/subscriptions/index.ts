@@ -1,49 +1,48 @@
 import { NextApiRequest, NextApiResponse } from "next";
+import { forwardBackendResponse, getBackendPath, sendProxyError } from "../../../server/backendProxy";
 
-const backendPath = process.env.NEXT_PUBLIC_BACKENDPATH;
+const subscriptionUrl = (token: string) =>
+    `${getBackendPath()}/rest/Subscription/${encodeURIComponent(token)}`;
 
 export default async (req: NextApiRequest, res: NextApiResponse) => {
     try {
         if (req.method === "POST") {
-            const response = await fetch(`${backendPath}/rest/Subscription`, {
+            const { email, serviceIds, verificationToken } = req.body ?? {};
+            const response = await fetch(`${getBackendPath()}/rest/Subscription`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(req.body),
+                body: JSON.stringify({ email, serviceIds, verificationToken }),
             });
-            const responseBody = await response.json();
-            return res.status(response.status).json(responseBody);
+            return await forwardBackendResponse(response, res);
+        }
+
+        const { token } = req.query;
+        if (req.method === "GET" || req.method === "PUT") {
+            if (typeof token !== "string" || !token) {
+                return sendProxyError(res, 400, "Token required");
+            }
         }
 
         if (req.method === "GET") {
-            const { token } = req.query;
-            if (!token) {
-                return res.status(400).json({ error: "Token required" });
-            }
-            const response = await fetch(`${backendPath}/rest/Subscription/${token}`, {
+            const response = await fetch(subscriptionUrl(token as string), {
                 method: "GET",
                 headers: { "Content-Type": "application/json" },
             });
-            const responseBody = await response.json();
-            return res.status(response.status).json(responseBody);
+            return await forwardBackendResponse(response, res);
         }
 
         if (req.method === "PUT") {
-            const { token } = req.query;
-            if (!token) {
-                return res.status(400).json({ error: "Token required" });
-            }
-            const response = await fetch(`${backendPath}/rest/Subscription/${token}`, {
+            const response = await fetch(subscriptionUrl(token as string), {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(req.body),
+                body: JSON.stringify({ serviceIds: req.body?.serviceIds }),
             });
-            const responseBody = await response.json();
-            return res.status(response.status).json(responseBody);
+            return await forwardBackendResponse(response, res);
         }
 
-        res.status(405).json({ error: "Method not allowed" });
-    } catch (error) {
-        console.error("Error handling subscription:", error);
-        res.status(500).json({ error: "Failed to handle subscription request" });
+        sendProxyError(res, 405, "Method not allowed");
+    } catch {
+        console.error("Error handling subscription request");
+        sendProxyError(res, 502, "Kunne ikke håndtere abonnementet");
     }
 };

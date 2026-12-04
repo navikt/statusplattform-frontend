@@ -4,11 +4,7 @@ import { EndPathDashboard, EndPathDashboards, EndPathSpecificDashboard, EndPathU
 import { createApiRequest } from "./createApiRequest";
 
 
-export class ResponseError extends Error {
-    public constructor (message: string, public response: Response) {
-        super(message)
-    }
-}
+import { toApiError } from "./apiError"
 
 
 export const fetchDashboardsList = async (): Promise<Dashboard[]> => {
@@ -23,7 +19,7 @@ export const fetchDashboardsList = async (): Promise<Dashboard[]> => {
         let json = await response.json()
         return json
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }
 
 export const fetchDashboard = async (dashboardId: string): Promise<Dashboard> => {
@@ -35,7 +31,7 @@ export const fetchDashboard = async (dashboardId: string): Promise<Dashboard> =>
     if (response.ok) {
         return response.json()
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }
 
 // dashboard must exist
@@ -52,7 +48,7 @@ export const postExternalDashboard = async (dashboardId: string): Promise<Object
         return await response.json()
     }
 
-    throw new ResponseError("Failed to POST external dashboard to server", response)
+    throw await toApiError(response)
 }
 
 export const postDashboard = async (dashboard: Dashboard, isExternal: boolean): Promise<Object[]> =>{
@@ -76,7 +72,7 @@ export const postDashboard = async (dashboard: Dashboard, isExternal: boolean): 
         }
         return dashboard
     }
-    throw new ResponseError("Failed to POST to server", response)
+    throw await toApiError(response)
 }
 
 
@@ -95,7 +91,7 @@ export const deleteDashboard = async (dashboard: Dashboard): Promise<void> =>{
         return await response
 
     }
-    throw new ResponseError("Failed to DELETE to server", response)
+    throw await toApiError(response)
 }
 
 
@@ -117,7 +113,7 @@ export const updateDashboard = async (dashboard: Dashboard): Promise<void> =>{
         return await response
 
     }
-    throw new ResponseError("Failed to PUT to server", response)
+    throw await toApiError(response)
 }
 
 export const fetchExternalDashboardsList = async (): Promise<Dashboard[]> => {
@@ -130,7 +126,7 @@ export const fetchExternalDashboardsList = async (): Promise<Dashboard[]> => {
         let json = await response.json()
         return json
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }
 
 export const fetchMessageByDashboardId = async (dashboardId: String): Promise<OpsMessageI[]> => {
@@ -142,7 +138,7 @@ export const fetchMessageByDashboardId = async (dashboardId: String): Promise<Op
         let json = await response.json()
         return json
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }
 
 export const fetchMessageByServiceList = async (service_ids: string[]): Promise<OpsMessageI[]> => {
@@ -158,5 +154,5 @@ export const fetchMessageByServiceList = async (service_ids: string[]): Promise<
         let json = await response.json();
         return json;
     }
-    throw new ResponseError("Failed to fetch from server", response);
+    throw await toApiError(response)
 };
