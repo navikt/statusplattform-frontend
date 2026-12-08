@@ -5,8 +5,8 @@ import { BodyShort } from "@navikt/ds-react"
 
 import Layout from "@/components/Layout"
 import { UserStateContext } from "@/components/ContextProviders/UserStatusContext"
-import { backendPath } from ".."
 import { EndPathUUTjeneste, EndPathUUKrav } from "@/utils/apiHelper"
+import { getBackendPath } from "@/server/backendProxy"
 import { GuidePanel, Tabs } from "@navikt/ds-react"
 import UUStatusTable from "@/components/UUStatusTable"
 import Link from "next/link"
@@ -123,6 +123,7 @@ const LenkeSpacer = styled.div`
 
 export const getServerSideProps = async (context) => {
     const { uutype } = context.query
+    const backendPath = getBackendPath()
     let apiPath = backendPath
 
     switch (uutype) {

@@ -1,10 +1,9 @@
 import { NextApiRequest, NextApiResponse } from "next";
+import { fetchBackend } from "../../server/backendProxy";
 
 export default async (req: NextApiRequest, res: NextApiResponse) => {
 
-    let teamkatalogPath = process.env.NEXT_PUBLIC_BACKENDPATH + "/rest/teams"
-
-    const resp = await fetch(teamkatalogPath)
+    const resp = await fetchBackend(req, "/rest/teams")
     await resp.json()
         .then(body => {
             if (body) {

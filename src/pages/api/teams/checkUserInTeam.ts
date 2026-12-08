@@ -1,4 +1,5 @@
 import { NextApiRequest, NextApiResponse } from "next";
+import { fetchBackend } from "../../../server/backendProxy";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
     if (req.method !== "GET") {
@@ -12,7 +13,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_BACKENDPATH}/rest/teams/check-user?team_id=${teamId}&user_id=${userId}`);
+        const response = await fetchBackend(req, `/rest/teams/check-user?${new URLSearchParams({ team_id: teamId, user_id: userId })}`);
 
         if (!response.ok) {
             throw new Error("Failed to check if user is in team");

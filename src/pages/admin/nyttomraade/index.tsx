@@ -16,7 +16,6 @@ import { fetchServices } from "../../../utils/servicesAPI"
 import { postAdminArea } from "../../../utils/areasAPI"
 import { RouterAdminOmråder } from "../../../types/routes"
 import { EndPathServices } from "../../../utils/apiHelper"
-import { backendPath } from "../.."
 import { fetchBackend } from "../../../server/backendProxy"
 
 const NewAreaContainer = styled.div`

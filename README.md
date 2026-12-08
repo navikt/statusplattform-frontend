@@ -38,6 +38,7 @@ Ensure that the backend runs on port 3005, as this is the default we have set th
 
 ## Backend-integrasjon og sikkerhet
 
+- Backend har ingen ingress. Frontend når den kun via den interne serviceadressen `BACKEND_URL` (`http://portalserver` i NAIS, med `accessPolicy.outbound` til `portalserver`). Variabelen leses bare på serveren; nettleseren kaller aldri backend direkte. Lokalt brukes `NEXT_PUBLIC_BACKENDPATH` som fallback.
 - Alle backend-kall fra nettleseren går via BFF-en `/api/requestGateway`. For innloggede brukere (Authorization fra Wonderwall) veksles tokenet til et OBO-token for portalserver og sendes som `Authorization: Bearer <token>`, også på GET. Server-side rendering bruker `fetchBackend` i `src/server/backendProxy.ts` på samme måte. Anonyme kall får kun offentlige data (uten `internalHeader`/`internalMessage`).
 - Proxy-svar har `Cache-Control: no-store`, og `Retry-After`/feilformatet `{status, message, requestId}` videreformidles uendret. Feil håndteres etter statuskode via `src/utils/apiError.ts`.
 - Nye abonnementer krever alltid OTP: `send-otp` → `verify-otp` (kode som 6-sifret streng) → `POST /api/subscriptions` med `verificationToken`. Beviset holdes kun i minnet og kan brukes én gang.

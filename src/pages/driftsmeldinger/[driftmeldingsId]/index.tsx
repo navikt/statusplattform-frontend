@@ -6,7 +6,6 @@ import { useRouter } from "next/router"
 import { useContext, useEffect, useState } from "react"
 import { toast } from "react-toastify"
 import styled from "styled-components"
-import { backendPath } from "@/pages/index"
 import { UserStateContext } from "@/components/ContextProviders/UserStatusContext"
 import CustomNavSpinner from "@/components/CustomNavSpinner"
 import Layout from "@/components/Layout"
@@ -34,7 +33,7 @@ export const getServerSideProps = async (context) => {
 
     const [resOpsMsg, resServices] = await Promise.all([
         fetchBackend(context.req, EndPathSpecificOps(driftmeldingsId)),
-        fetch(backendPath + EndPathServices() + "/Minimal"),
+        fetchBackend(context.req, EndPathServices() + "/Minimal"),
     ])
 
     const opsMessage: OpsMessageI = await resOpsMsg.json()

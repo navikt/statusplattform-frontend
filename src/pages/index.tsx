@@ -11,8 +11,6 @@ import { GuidePanel } from "@navikt/ds-react"
 import styled from "styled-components"
 import Link from "next/link"
 
-export const backendPath = process.env.NEXT_PUBLIC_BACKENDPATH
-
 export const VerticalSeparator = styled.span`
     display: block;
 

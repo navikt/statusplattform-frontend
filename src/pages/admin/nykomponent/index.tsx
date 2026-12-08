@@ -23,7 +23,6 @@ import { fetchAllTeams } from "../../../utils/teamKatalogAPI"
 import { postComponent } from "../../../utils/componentsAPI"
 import { RouterAdminKomponenter } from "../../../types/routes"
 import { EndPathAreas, EndPathComponents, EndPathServices } from "../../../utils/apiHelper"
-import { backendPath } from "../.."
 import ComponentAreas from "../../../components/Admin/ComponentAreas"
 import { fetchBackend } from "../../../server/backendProxy"
 

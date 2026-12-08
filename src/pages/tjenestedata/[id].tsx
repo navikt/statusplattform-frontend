@@ -10,7 +10,6 @@ import { Area, Service } from "../../types/types"
 import { RouterPrivatperson } from "../../types/routes"
 import { UserStateContext } from "../../components/ContextProviders/UserStatusContext"
 import { UserData } from "../../types/userData"
-import { backendPath } from ".."
 import {
     EndPathAreaContainingServices,
     EndPathServiceHistory,

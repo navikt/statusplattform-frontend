@@ -11,7 +11,8 @@ spec:
     ingresses:
         - https://status.nav.no
     env:
-        - name: NEXT_PUBLIC_BACKENDPATH
+        # Backendens interne serviceadresse (ingen ingress). Brukes kun server-side.
+        - name: BACKEND_URL
           value: "http://portalserver"
         - name: NEXT_PUBLIC_APPROVED_USERS
           value: "J162994,H161540,K146221,J104568,G124938,M106261,G121973,H166137"

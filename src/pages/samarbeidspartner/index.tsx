@@ -12,9 +12,10 @@ import { UserStateContext } from "@/components/ContextProviders/UserStatusContex
 
 // Types
 import { Service } from "@/types/types"
+import { getBackendPath } from "@/server/backendProxy"
 
 export const getServerSideProps: GetServerSideProps = async () => {
-    const backendPath = process.env.NEXT_PUBLIC_BACKENDPATH
+    const backendPath = getBackendPath()
 
     try {
         const res = await fetch(backendPath + "/rest/services/external")

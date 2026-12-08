@@ -1,6 +1,5 @@
 const apiPath = "/api/teamkatalog";
 import { Team } from "../types/types";
-import { backendPath } from "../pages"
 import { EndPathSpecificService } from "./apiHelper";
 
 
@@ -31,21 +30,6 @@ export const fetchAllTeams = async (): Promise<Team[]> => {
     throw await toApiError(response)
 }
 
-export const searchTeamsByName = async (name: string): Promise<Team> => {
-    try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKENDPATH}/rest/teams/search/${name}`);
-  
-      if (!response.ok) {
-        throw new Error(`Failed to search teams with name: ${name}`);
-      }
-  
-      const team: Team = await response.json();
-      return team; // This should return a map with UUID and team name
-    } catch (error) {
-      console.error('Error searching teams by name:', error);
-      return null;
-    }
-};
   
 export const fetchSimplifiedTeamByName = async (name: string): Promise<Team> => {
   const response = await fetch(`/api/teams/searchSimplifiedByName?name=${name}`);

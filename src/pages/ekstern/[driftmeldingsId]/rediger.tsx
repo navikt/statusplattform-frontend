@@ -10,7 +10,6 @@ import { useRouter } from "next/router";
 import { useContext, useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import styled from "styled-components";
-import { backendPath } from "../..";
 import { UserStateContext } from "../../../components/ContextProviders/UserStatusContext";
 import Layout from "../../../components/Layout";
 import TextEditor from "../../../components/TextEditor";

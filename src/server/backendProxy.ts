@@ -2,7 +2,10 @@ import type { IncomingMessage } from "http"
 import type { NextApiResponse } from "next"
 import { resolveBackendAuthorization } from "../pages/api/utils/authHelper"
 
-export const getBackendPath = () => process.env.NEXT_PUBLIC_BACKENDPATH
+// Backendens interne serviceadresse. Leses kun på serveren; NEXT_PUBLIC_BACKENDPATH
+// støttes som fallback for lokal utvikling.
+export const getBackendPath = () =>
+    process.env.BACKEND_URL ?? process.env.NEXT_PUBLIC_BACKENDPATH
 
 const FORWARDED_RESPONSE_HEADERS = ["retry-after", "x-request-id"]
 

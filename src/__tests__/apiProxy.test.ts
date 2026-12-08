@@ -66,6 +66,18 @@ describe("requestGateway", () => {
         expect(res.headers["cache-control"]).toBe("no-store")
     })
 
+    test("uses the internal BACKEND_URL when set", async () => {
+        process.env.BACKEND_URL = "http://portalserver"
+        mockAuth({ ok: true, authenticated: false, headers: {} })
+        global.fetch = jest.fn().mockResolvedValue(jsonResponse([]))
+        const gateway = require("../pages/api/requestGateway").default
+
+        await gateway({ headers: { backendendpath: "/rest/Areas" } }, createRes())
+        delete process.env.BACKEND_URL
+
+        expect((global.fetch as jest.Mock).mock.calls[0][0]).toBe("http://portalserver/rest/Areas")
+    })
+
     test("responds 401 without calling backend when login is invalid", async () => {
         mockAuth({ ok: false })
         global.fetch = jest.fn()
