@@ -14,6 +14,7 @@ import { datePrettifyer } from "../../utils/datePrettifyer"
 import { countHealthyServicesInListOfAreas } from "../../utils/servicesOperations"
 import CustomNavSpinner from "../CustomNavSpinner"
 import OpsMessageModal from "../OpsMessageModal/index"
+import { getOpsMessageHeader, getOpsMessageBody } from "../../utils/opsMessageText"
 
 const StatusSummary = styled.div`
     width: 100%;
@@ -389,8 +390,9 @@ interface DeviationCardI {
 }
 
 const DeviationReportCard = ({ opsMessage, user }: DeviationCardI) => {
-    const { internalHeader, startTime, internalMessage, severity, id } =
-        opsMessage
+    const { startTime, severity, id } = opsMessage
+    const internalHeader = getOpsMessageHeader(opsMessage)
+    const internalMessage = getOpsMessageBody(opsMessage)
 
     const [modalOpen, setModalOpen] = useState(false)
 
@@ -412,7 +414,7 @@ const DeviationReportCard = ({ opsMessage, user }: DeviationCardI) => {
     return (
         <DeviationCardContainer
             aria-label={
-                opsMessage.internalHeader + ". Trykk her for mer informasjon"
+                internalHeader + ". Trykk her for mer informasjon"
             }
             className={
                 !severity ? "has-neutral" : "has-" + severity.toLowerCase()

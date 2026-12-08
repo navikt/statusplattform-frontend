@@ -3,12 +3,12 @@ import styled from "styled-components"
 import { Button, Alert, Heading, BodyShort, Loader } from "@navikt/ds-react"
 import { useRouter } from "next/router"
 import Head from "next/head"
+import { getUserErrorMessage, toApiError } from "../../utils/apiError"
 
 interface SubscriptionInfo {
     email: string
     serviceIds: string[]
     unsubscribeToken: string
-    isInternal: boolean
 }
 
 const UnsubscribePage = () => {
@@ -26,12 +26,17 @@ const UnsubscribePage = () => {
 
         const fetchSubscription = async () => {
             try {
-                const response = await fetch(`/api/subscriptions?token=${token}`)
+                const response = await fetch(`/api/subscriptions?token=${encodeURIComponent(String(token))}`)
                 if (response.ok) {
                     const data = await response.json()
                     setSubscription(data)
                 } else {
-                    setError("Kunne ikke finne abonnementet. Lenken kan ha utlopt.")
+                    setError(
+                        getUserErrorMessage(await toApiError(response), {
+                            400: "Lenken er ugyldig.",
+                            404: "Fant ikke abonnementet. Det kan allerede være avsluttet, eller lenken er ugyldig.",
+                        })
+                    )
                 }
             } catch {
                 setError("En feil oppstod. Prov igjen senere.")
@@ -50,12 +55,17 @@ const UnsubscribePage = () => {
         setError("")
 
         try {
-            const response = await fetch(`/api/subscriptions/unsubscribe?token=${token}`)
+            const response = await fetch(`/api/subscriptions/unsubscribe?token=${encodeURIComponent(String(token))}`)
 
             if (response.ok) {
                 setUnsubscribed(true)
             } else {
-                setError("Kunne ikke avslutte abonnementet. Prov igjen.")
+                setError(
+                    getUserErrorMessage(await toApiError(response), {
+                        404: "Fant ikke abonnementet. Det kan allerede være avsluttet.",
+                        500: "Kunne ikke avslutte abonnementet. Prøv igjen senere.",
+                    })
+                )
             }
         } catch {
             setError("En feil oppstod. Prov igjen senere.")

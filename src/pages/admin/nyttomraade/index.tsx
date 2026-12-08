@@ -16,7 +16,7 @@ import { fetchServices } from "../../../utils/servicesAPI"
 import { postAdminArea } from "../../../utils/areasAPI"
 import { RouterAdminOmråder } from "../../../types/routes"
 import { EndPathServices } from "../../../utils/apiHelper"
-import { backendPath } from "../.."
+import { fetchBackend } from "../../../server/backendProxy"
 
 const NewAreaContainer = styled.div`
     display: flex;
@@ -32,9 +32,9 @@ const NewAreaContainer = styled.div`
     }
 `
 
-export const getServerSideProps = async () => {
+export const getServerSideProps = async (context) => {
     const [resServices] = await Promise.all([
-        fetch(backendPath + EndPathServices()),
+        fetchBackend(context.req, EndPathServices()),
     ])
 
     const allServicesProps: Service[] = await resServices.json()

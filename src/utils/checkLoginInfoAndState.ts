@@ -1,10 +1,6 @@
 import { UserData } from "../types/userData"
 
-export class ResponseError extends Error {
-    public constructor(message: string, public response: Response) {
-        super(message)
-    }
-}
+import { toApiError } from "./apiError"
 
 export const checkLoginInfoAndState = async (
     authorization: string = ""
@@ -30,5 +26,5 @@ export const checkLoginInfoAndState = async (
         return data
     }
 
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }

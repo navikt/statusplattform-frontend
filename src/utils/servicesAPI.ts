@@ -2,11 +2,7 @@ import { Component, HistoryOfSpecificService, Service } from "../types/types";
 import { EndPathPutServiceDependency, EndPathService, EndPathServiceHistory, EndPathServices, EndPathServiceStatus, EndPathSpecificService, EndPathUpdateService } from "./apiHelper";
 import { createApiRequest } from "./createApiRequest";
 
-export class ResponseError extends Error {
-    public constructor (message: string, public response: Response) {
-        super(message)
-    }
-}
+import { toApiError } from "./apiError"
 
 
 export const fetchServicesMinimal = async (): Promise<Service[]> => {
@@ -21,7 +17,7 @@ export const fetchServicesMinimal = async (): Promise<Service[]> => {
         let json = await response.json()
         return json
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }
 
 
@@ -37,7 +33,7 @@ export const fetchServices = async (): Promise<Service[]> => {
         let json = await response.json()
         return json
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }
 
 export const fetchExternalServices = async (): Promise<Service[]> => {
@@ -51,7 +47,7 @@ export const fetchExternalServices = async (): Promise<Service[]> => {
         let json = await response.json()
         return json
     }
-    throw new ResponseError("Failed to fetch external services from server", response)
+    throw await toApiError(response)
 }
 
 export const fetchServiceHistory = async (serviceId: string): Promise<HistoryOfSpecificService> => {
@@ -67,7 +63,7 @@ export const fetchServiceHistory = async (serviceId: string): Promise<HistoryOfS
         let json = await response.json()
         return json
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }
 
 
@@ -100,7 +96,7 @@ export const postService = async (service: Service): Promise<Service> =>{
         return await response.json()
 
     }
-    throw new ResponseError("Failed to POST to server", response)
+    throw await toApiError(response)
 
 
 }
@@ -122,7 +118,7 @@ export const deleteService = async (service): Promise<Object[]> =>{
         return await response
 
     }
-    throw new ResponseError("Failed to POST to server", response)
+    throw await toApiError(response)
 }
 
 
@@ -155,7 +151,7 @@ export const updateService = async (service: Service): Promise<void> =>{
         return await response
 
     }
-    throw new ResponseError("Failed to POST to server", response)
+    throw await toApiError(response)
 }
 
 
@@ -172,7 +168,7 @@ export const fetchServiceFromId = async (serviceId: string): Promise<Service> =>
     if (response.ok) {
         return  await response.json()
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }
 
 
@@ -186,7 +182,7 @@ export const fetchServiceStatuses = async (): Promise<string[]> => {
     if (response.ok) {
         return await response.json()
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }
 
 
@@ -201,5 +197,5 @@ export const putServiceDependency = async (serviceId, dependencyId): Promise<Obj
     if (response.ok) {
         return await response
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }

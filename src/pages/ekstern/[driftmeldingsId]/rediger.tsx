@@ -10,7 +10,6 @@ import { useRouter } from "next/router";
 import { useContext, useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import styled from "styled-components";
-import { backendPath } from "../..";
 import { UserStateContext } from "../../../components/ContextProviders/UserStatusContext";
 import Layout from "../../../components/Layout";
 import TextEditor from "../../../components/TextEditor";
@@ -25,6 +24,7 @@ import {
     updateSpecificOpsMessage,
 } from "../../../utils/opsAPI";
 import { checkUserMembershipInTeam } from "../../../utils/teamKatalogAPI";
+import { fetchBackend } from "../../../server/backendProxy"
 
 
 const OpsMessageContainer = styled.div`
@@ -45,7 +45,7 @@ export const getServerSideProps = async (context) => {
     const { driftmeldingsId } = context.query;
 
     const [resOpsMsg] = await Promise.all([
-        fetch(backendPath + EndPathSpecificOps(driftmeldingsId))
+        fetchBackend(context.req, EndPathSpecificOps(driftmeldingsId as string))
     ]);
 
     const opsMessage: OpsMessageI = await resOpsMsg.json();

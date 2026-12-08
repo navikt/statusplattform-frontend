@@ -7,9 +7,9 @@ import { Area, Dashboard } from '@/types/types'
 import CustomNavSpinner from '@/components/CustomNavSpinner'
 import { fetchDashboard, fetchDashboardsList } from '@/utils/dashboardsAPI'
 import { TitleContext } from '@/components/ContextProviders/TitleContext'
-import { backendPath } from '..'
 import { EndPathOps, EndPathServices } from '@/utils/apiHelper'
 import Head from 'next/head'
+import { fetchBackend } from "../../server/backendProxy"
 
 
 
@@ -20,9 +20,9 @@ const ErrorParagraph = styled.p`
     border-radius: 5px;
 `;
 
-export async function getServerSideProps() {
+export async function getServerSideProps(context) {
     const [resOpsMessages] = await Promise.all([
-        fetch(backendPath + EndPathOps()),
+        fetchBackend(context.req, EndPathOps()),
     ])
     
     const allOpsMessages = await resOpsMessages.json()

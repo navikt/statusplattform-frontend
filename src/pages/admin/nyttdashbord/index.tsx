@@ -27,7 +27,7 @@ import { Area, Dashboard } from "@/types/types"
 import { RouterAdminDashboards } from "@/types/routes"
 
 // Config
-import { backendPath } from "../.."
+import { fetchBackend } from "../../../server/backendProxy"
 
 const NewDashboardContainer = styled.div`
     display: flex;
@@ -43,8 +43,8 @@ const NewDashboardContainer = styled.div`
     }
 `
 
-export const getServerSideProps = async () => {
-    const [resAreas] = await Promise.all([fetch(backendPath + EndPathAreas())])
+export const getServerSideProps = async (context) => {
+    const [resAreas] = await Promise.all([fetchBackend(context.req, EndPathAreas())])
 
     const allAreasProps = await resAreas.json()
 

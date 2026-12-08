@@ -14,11 +14,10 @@ import { Dashboard } from "@/types/types"
 import { ExpandIcon } from "@navikt/aksel-icons"
 import { EndPathDashboards } from "@/utils/apiHelper"
 import { GetServerSideProps } from "next"
+import { fetchBackend } from "../../server/backendProxy"
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
-    const backendPath = process.env.NEXT_PUBLIC_BACKENDPATH
-
-    const [res] = await Promise.all([fetch(backendPath + EndPathDashboards())])
+    const [res] = await Promise.all([fetchBackend(context.req, EndPathDashboards())])
 
     const dashboards: Dashboard[] = await res.json()
 
@@ -33,9 +32,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     const dashboard = dashboards.find(
         ({ name }) => name.toLowerCase() === queryDashboard.toLowerCase()
     )
-    const initialDashboard = await fetch(
-        process.env.NEXT_PUBLIC_BACKENDPATH + `/rest/Dashboard/${dashboard.id}`
-    ).then((res) => res.json())
+    const initialDashboard = await fetchBackend(context.req, `/rest/Dashboard/${dashboard.id}`).then((res) => res.json())
 
     return {
         props: {

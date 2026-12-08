@@ -36,6 +36,6 @@ services:
   #   ports:
   #     - "3000:3000"
   #   environment:
-  #     NEXT_PUBLIC_BACKENDPATH: http://javabackend:3005
+  #     BACKEND_URL: http://javabackend:3005
   #   depends_on:
   #     - javabackend

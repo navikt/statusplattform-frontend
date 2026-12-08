@@ -10,20 +10,20 @@ import { Area, Service } from "../../types/types"
 import { RouterPrivatperson } from "../../types/routes"
 import { UserStateContext } from "../../components/ContextProviders/UserStatusContext"
 import { UserData } from "../../types/userData"
-import { backendPath } from ".."
 import {
     EndPathAreaContainingServices,
     EndPathServiceHistory,
     EndPathSpecificService,
 } from "../../utils/apiHelper"
+import { fetchBackend } from "../../server/backendProxy"
 
 export const getServerSideProps = async (context) => {
     const { id } = context.query
 
     const [resService, resAreasContainingService] =
         await Promise.all([
-            fetch(backendPath + EndPathSpecificService(id)),
-            fetch(backendPath + EndPathAreaContainingServices(id)),
+            fetchBackend(context.req, EndPathSpecificService(id)),
+            fetchBackend(context.req, EndPathAreaContainingServices(id)),
         ])
 
     let retrievedService: Service

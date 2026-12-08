@@ -1,23 +1,20 @@
 import { NextApiRequest, NextApiResponse } from "next";
-
-const backendPath = process.env.NEXT_PUBLIC_BACKENDPATH;
+import { forwardBackendResponse, getBackendPath, sendProxyError } from "../../../server/backendProxy";
 
 export default async (req: NextApiRequest, res: NextApiResponse) => {
     if (req.method !== "POST") {
-        return res.status(405).json({ error: "Method not allowed" });
+        return sendProxyError(res, 405, "Method not allowed");
     }
 
     try {
-        const response = await fetch(`${backendPath}/rest/Subscription/SendOtp`, {
+        const response = await fetch(`${getBackendPath()}/rest/Subscription/SendOtp`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(req.body),
+            body: JSON.stringify({ email: req.body?.email }),
         });
-
-        const responseBody = await response.json();
-        res.status(response.status).json(responseBody);
-    } catch (error) {
-        console.error("Error sending OTP:", error);
-        res.status(500).json({ error: "Failed to send OTP" });
+        await forwardBackendResponse(response, res);
+    } catch {
+        console.error("Error sending OTP");
+        sendProxyError(res, 502, "Kunne ikke sende kode");
     }
 };

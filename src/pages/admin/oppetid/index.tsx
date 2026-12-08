@@ -14,7 +14,6 @@ import {
 } from "@navikt/ds-react"
 import styled from "styled-components"
 import Layout from "../../../components/Layout"
-import { backendPath } from "../.."
 import { Service } from "../../../types/types"
 import { CheckmarkCircleIcon, XMarkOctagonIcon, ExclamationmarkTriangleIcon } from '@navikt/aksel-icons'
 

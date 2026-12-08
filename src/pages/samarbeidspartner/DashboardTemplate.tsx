@@ -146,9 +146,6 @@ const DashboardTemplate = ({ services, user }: DashboardTemplateProps) => {
             <NoServicesText>
               Ingen tjenester tilgjengelig. Kontroller at backend-tjenesten kjører og er tilgjengelig.
             </NoServicesText>
-            <NoServicesDetail>
-              Backend URL: {process.env.NEXT_PUBLIC_BACKENDPATH}/rest/services/external
-            </NoServicesDetail>
           </NoServicesCard>
         )}
 
@@ -468,13 +465,6 @@ const NoServicesText = styled.div`
   margin-bottom: 1rem;
   font-weight: 500;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-`;
-
-const NoServicesDetail = styled.div`
-  font-size: 0.875rem;
-  color: #5e6c84;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  word-break: break-all;
 `;
 
 const ServiceLeft = styled.div`

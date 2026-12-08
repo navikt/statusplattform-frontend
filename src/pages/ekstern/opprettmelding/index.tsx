@@ -16,7 +16,6 @@ import { useContext, useEffect, useRef, useState } from "react"
 import "react-datepicker/dist/react-datepicker.css"
 import { toast } from "react-toastify"
 import styled from "styled-components"
-import { backendPath } from "../../"
 import { TitleContext } from "../../../components/ContextProviders/TitleContext"
 import CustomNavSpinner from "../../../components/CustomNavSpinner"
 import DateSetterOps from "../../../components/DateSetterOps"
@@ -34,9 +33,10 @@ import { UserStateContext } from "../../../components/ContextProviders/UserStatu
 import { UserData } from "../../../types/userData"
 import { fetchServiceFromId, fetchServicesMinimal } from "../../../utils/servicesAPI"
 import { checkUserMembershipInTeam, fetchSimplifiedTeamByName } from "../../../utils/teamKatalogAPI"
+import { fetchBackend } from "../../../server/backendProxy"
 
-export const getServerSideProps = async () => {
-    const response = await fetch(`${backendPath}/rest/Services/Minimal`)
+export const getServerSideProps = async (context) => {
+    const response = await fetchBackend(context.req, `/rest/Services/Minimal`)
     const services: Service[] =  await response.json()
 
     return {
@@ -506,23 +506,6 @@ const AffectedServicesSelect = ({
       updateSelectedService(newSelectedService);
     };
   
-    const checkUserMembership = async (teamId, userId) => {
-        try {
-            const url = `${backendPath}/rest/teams/check-user?team_id=${teamId}&user_id=${userId}`
-            const response = await fetch(url)
-        
-        if (!response.ok) {
-          throw new Error("Failed to check user membership");
-        }
-  
-        const result = await response.json();
-        return result;
-      } catch (error) {
-        console.error("Error checking user membership:", error);
-        return false;
-      }
-    };
-
   
     const putHandler = async () => {
       if (!selectedService) {

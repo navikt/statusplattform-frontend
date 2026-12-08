@@ -2,11 +2,7 @@ import { Component } from "../types/types";
 import { EndPathComponent, EndPathComponents, EndPathComponentStatus, EndPathPutComponentDependency, EndPathSpecificComponent, EndPathUpdateComponent } from "./apiHelper";
 import { createApiRequest } from "./createApiRequest";
 
-export class ResponseError extends Error {
-    public constructor (message: string, public response: Response) {
-        super(message)
-    }
-}
+import { toApiError } from "./apiError"
 
 
 export const fetchComponents = async (): Promise<Component[]> => {
@@ -20,7 +16,7 @@ export const fetchComponents = async (): Promise<Component[]> => {
         return response.json()
     }
 
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }
 
 
@@ -35,7 +31,7 @@ export const fetchComponentsMinimal = async (): Promise<Component[]> => {
         return response.json()
     }
 
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }
 
 
@@ -63,7 +59,7 @@ export const postComponent = async (component: Component): Promise<Component> =>
     if (response.ok) {
         return response.json()
     }
-    throw new ResponseError("Failed to post to server", response)
+    throw await toApiError(response)
 }
 
 
@@ -85,7 +81,7 @@ export const deleteComponent = async (component): Promise<Object[]> =>{
         return await response
     }
 
-    throw new ResponseError("Failed to send DELETE request to server", response)
+    throw await toApiError(response)
 }
 
 
@@ -115,7 +111,7 @@ export const updateComponent = async (component: Component): Promise<void> =>{
         return response
     }
     
-    throw new ResponseError("Failed to post to server", response)
+    throw await toApiError(response)
 }
 
 
@@ -136,7 +132,7 @@ export const fetchComponentFromId = async (componentId: string): Promise<Compone
     if (response.ok) {
         return response.json()
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }
 
 
@@ -153,7 +149,7 @@ export const fetchComponentStatuses = async (): Promise<string[]> => {
     if (response.ok) {
         return response.json()
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }
 
 
@@ -172,5 +168,5 @@ export const putComponentDependency = async (componentId, dependencyId): Promise
     if (response.ok) {
         return response
     }
-    throw new ResponseError("Failed to post to server", response)
+    throw await toApiError(response)
 }

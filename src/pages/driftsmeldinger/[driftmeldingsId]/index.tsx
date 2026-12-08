@@ -6,7 +6,6 @@ import { useRouter } from "next/router"
 import { useContext, useEffect, useState } from "react"
 import { toast } from "react-toastify"
 import styled from "styled-components"
-import { backendPath } from "@/pages/index"
 import { UserStateContext } from "@/components/ContextProviders/UserStatusContext"
 import CustomNavSpinner from "@/components/CustomNavSpinner"
 import Layout from "@/components/Layout"
@@ -18,6 +17,8 @@ import { Service } from "@/types/types"
 import { EndPathServices, EndPathSpecificOps } from "@/utils/apiHelper"
 import { fetchSpecificOpsMessage } from "@/utils/opsAPI"
 import PublicOpsContent from "@/pages/driftsmeldinger/publicopscontent"
+import { fetchBackend } from "../../../server/backendProxy"
+import { getOpsMessageHeader } from "../../../utils/opsMessageText"
 
 const OpsMessageContainer = styled.div`
     display: flex;
@@ -31,8 +32,8 @@ export const getServerSideProps = async (context) => {
     const { driftmeldingsId } = await context.query
 
     const [resOpsMsg, resServices] = await Promise.all([
-        fetch(backendPath + EndPathSpecificOps(driftmeldingsId)),
-        fetch(backendPath + EndPathServices() + "/Minimal"),
+        fetchBackend(context.req, EndPathSpecificOps(driftmeldingsId)),
+        fetchBackend(context.req, EndPathServices() + "/Minimal"),
     ])
 
     const opsMessage: OpsMessageI = await resOpsMsg.json()
@@ -64,7 +65,7 @@ const OpsMessageDetails = ({ opsMessage, retrievedServices }) => {
             <OpsMessageContainer>
                 <Head>
                     <title>
-                        Driftsmelding - {opsMessage.internalHeader} -
+                        Driftsmelding - {getOpsMessageHeader(opsMessage)} -
                         status.nav.no
                     </title>
                 </Head>

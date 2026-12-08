@@ -2,11 +2,7 @@ import { EndPathServiceTypes } from "./apiHelper";
 import { createApiRequest } from "./createApiRequest";
 
 
-export class ResponseError extends Error {
-    public constructor (message: string, public response: Response) {
-        super(message)
-    }
-}
+import { toApiError } from "./apiError"
 
 let path: string = EndPathServiceTypes();
 
@@ -19,5 +15,5 @@ export const fetchTypes = async (): Promise<string[]> => {
     if (response.ok) {
         return response.json()
     }
-    throw new ResponseError("Failed to fetch from server", response)
+    throw await toApiError(response)
 }

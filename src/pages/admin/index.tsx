@@ -19,7 +19,6 @@ import { XMarkIcon } from "@navikt/aksel-icons"
 import TableOmraade from "../../components/Admin/TableOmraade"
 import TableTjeneste from "../../components/Admin/TableTjeneste"
 import TableKomponent from "../../components/Admin/TableKomponent"
-import { backendPath } from ".."
 import {
     EndPathAreas,
     EndPathComponents,

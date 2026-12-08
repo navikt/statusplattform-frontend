@@ -16,7 +16,6 @@ import { useContext, useEffect, useRef, useState } from "react"
 import "react-datepicker/dist/react-datepicker.css"
 import { toast } from "react-toastify"
 import styled from "styled-components"
-import { backendPath } from "../.."
 import { TitleContext } from "../../../components/ContextProviders/TitleContext"
 import CustomNavSpinner from "../../../components/CustomNavSpinner"
 import DateSetterOps from "../../../components/DateSetterOps"
@@ -32,9 +31,10 @@ import { RouterOpsMeldinger } from "../../../types/routes"
 import { Service } from "../../../types/types"
 import { EndPathServices } from "../../../utils/apiHelper"
 import { postOpsMessage } from "../../../utils/opsAPI"
+import { fetchBackend } from "../../../server/backendProxy"
 
-export const getServerSideProps = async () => {
-    const res = await fetch(backendPath + EndPathServices())
+export const getServerSideProps = async (context) => {
+    const res = await fetchBackend(context.req, EndPathServices())
     const services = await res.json()
 
     return {

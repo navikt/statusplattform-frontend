@@ -10,6 +10,7 @@ import { PencilIcon } from '@navikt/aksel-icons';
 import { toast } from "react-toastify";
 import { checkUserMembershipInTeam } from "@/utils/teamKatalogAPI";
 import OpsMessageModal from "@/components/OpsMessageModal";
+import { getOpsMessageHeader } from "@/utils/opsMessageText"
 
 interface RecentMessagesProps {
   service_ids: string[];
@@ -162,7 +163,7 @@ const RecentMessages = ({ service_ids, user, services, opsMessages }: RecentMess
                     <HeaderContainer>
                       <HeaderWithBadge>
                         <Header level="3" size="medium">
-                          {message.internalHeader}
+                          {getOpsMessageHeader(message)}
                         </Header>
                         {isCompleted && (
                           <StatusBadge

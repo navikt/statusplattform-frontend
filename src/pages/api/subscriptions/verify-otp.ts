@@ -1,23 +1,27 @@
 import { NextApiRequest, NextApiResponse } from "next";
-
-const backendPath = process.env.NEXT_PUBLIC_BACKENDPATH;
+import { forwardBackendResponse, getBackendPath, sendProxyError } from "../../../server/backendProxy";
 
 export default async (req: NextApiRequest, res: NextApiResponse) => {
     if (req.method !== "POST") {
-        return res.status(405).json({ error: "Method not allowed" });
+        return sendProxyError(res, 405, "Method not allowed");
+    }
+
+    const { email, code } = req.body ?? {};
+    // Koden må være en streng på seks sifre slik at innledende nuller bevares.
+    if (typeof code !== "string" || !/^\d{6}$/.test(code)) {
+        return sendProxyError(res, 400, "Koden må bestå av seks sifre");
     }
 
     try {
-        const response = await fetch(`${backendPath}/rest/Subscription/VerifyOtp`, {
+        const response = await fetch(`${getBackendPath()}/rest/Subscription/VerifyOtp`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(req.body),
+            body: JSON.stringify({ email, code }),
         });
-
-        const responseBody = await response.json();
-        res.status(response.status).json(responseBody);
-    } catch (error) {
-        console.error("Error verifying OTP:", error);
-        res.status(500).json({ error: "Failed to verify OTP" });
+        // Svaret inneholder verificationToken; det logges ikke.
+        await forwardBackendResponse(response, res);
+    } catch {
+        console.error("Error verifying OTP");
+        sendProxyError(res, 502, "Kunne ikke verifisere kode");
     }
 };

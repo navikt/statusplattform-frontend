@@ -1,4 +1,5 @@
 import { NextApiRequest, NextApiResponse } from "next";
+import { fetchBackend } from "../../../server/backendProxy";
 import { Team } from "../../../types/types";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -13,7 +14,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_BACKENDPATH}/rest/teams/simplified/search/${name}`);
+        const response = await fetchBackend(req, `/rest/teams/simplified/search/${encodeURIComponent(name)}`);
 
         if (!response.ok) {
             throw new Error(`Failed to search simplified teams with name: ${name}`);

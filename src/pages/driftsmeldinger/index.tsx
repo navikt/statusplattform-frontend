@@ -5,7 +5,6 @@ import { useRouter } from "next/router"
 import { useContext, useEffect, useState } from "react"
 import { toast, ToastContainer } from "react-toastify"
 import styled from "styled-components"
-import { backendPath } from "@/pages/index"
 import { UserStateContext } from "@/components/ContextProviders/UserStatusContext"
 import CustomNavSpinner from "@/components/CustomNavSpinner"
 import Layout from "@/components/Layout"
@@ -15,6 +14,7 @@ import { RouterError, RouterOpprettOpsMelding } from "@/types/routes"
 import { EndPathOps } from "@/utils/apiHelper"
 import { fetchOpsMessages } from "@/utils/opsAPI"
 import { HorizontalSeparator } from "@/components/Admin/AdminStyles"
+import { fetchBackend } from "../../server/backendProxy"
 
 const CreateAvvikButtonWrapper = styled.div``
 const OpsHead = styled.div`
@@ -58,8 +58,8 @@ const OpsSectionContainer = styled.div`
     }
 `
 
-export const getServerSideProps = async () => {
-    const resOpsMessages = await fetch(backendPath + EndPathOps())
+export const getServerSideProps = async (context) => {
+    const resOpsMessages = await fetchBackend(context.req, EndPathOps())
     const serverOpsMessages = await resOpsMessages.json()
 
     return {
